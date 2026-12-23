@@ -181,6 +181,7 @@ jobs:
           tag="360v6-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           files=("$output"/*qihoo_360v6* "$output/sha256sums" "$output/360v6-resolved.config")
           gh release create "$tag" "${files[@]}" \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "360 V6 OpenWrt ${{ env.OPENWRT_REF }} (${tag})" \
             --notes "基于 OpenWrt 官方源码 ${{ env.OPENWRT_REF }} 编译。包含 OpenClash、Lucky、KSMBD、Taskplan、UPnP。升级前请备份配置，并确认文件名为 qihoo_360v6。"
           echo "Release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${tag}"

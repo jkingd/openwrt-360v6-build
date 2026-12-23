@@ -72,9 +72,9 @@ jobs:
         run: |
           mkdir -p files/etc/openclash/core
           curl -fL --retry 3 --retry-delay 5 \
-            https://raw.githubusercontent.com/vernesong/OpenClash/core/master/meta/clash-arm64.tar.gz \
-            -o /tmp/clash-arm64.tar.gz
-          tar -xzf /tmp/clash-arm64.tar.gz -C /tmp
+            https://raw.githubusercontent.com/vernesong/OpenClash/core/master/meta/clash-linux-arm64.tar.gz \
+            -o /tmp/clash-linux-arm64.tar.gz
+          tar -xzf /tmp/clash-linux-arm64.tar.gz -C /tmp
           test -s /tmp/clash
           install -m 0755 /tmp/clash files/etc/openclash/core/clash_meta
 

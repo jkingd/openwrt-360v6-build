@@ -1,4 +1,4 @@
-name: Build OpenWrt for 360 V6
+name: Build ImmortalWrt for 360 V6
 
 on:
   push:
@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       openwrt_ref:
-        description: OpenWrt 官方源码标签或分支
+        description: ImmortalWrt 源码标签或分支
         required: true
-        default: v25.12.7
+        default: openwrt-25.12
         type: string
       create_release:
         description: 编译成功后创建 GitHub Release
@@ -24,15 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      OPENWRT_REF: ${{ inputs.openwrt_ref || 'v25.12.7' }}
+      OPENWRT_REF: ${{ inputs.openwrt_ref || 'openwrt-25.12' }}
     steps:
       - name: 检出构建配置
         uses: actions/checkout@v4
 
-      - name: 检出 OpenWrt 官方源码
+      - name: 检出 ImmortalWrt 源码
         uses: actions/checkout@v4
         with:
-          repository: openwrt/openwrt
+          repository: immortalwrt/immortalwrt
           ref: ${{ env.OPENWRT_REF }}
           fetch-depth: 1
           path: openwrt
@@ -78,6 +78,18 @@ jobs:
           test -s /tmp/clash
           install -m 0755 /tmp/clash files/etc/openclash/core/clash_meta
 
+      - name: 默认开启 FullCone NAT
+        working-directory: openwrt
+        run: |
+          mkdir -p files/etc/uci-defaults
+          cat > files/etc/uci-defaults/99-fullcone <<'EOF'
+          #!/bin/sh
+          uci -q set firewall.@defaults[0].fullcone='1'
+          uci -q commit firewall
+          exit 0
+          EOF
+          chmod 0755 files/etc/uci-defaults/99-fullcone
+
       - name: 生成并校验最终配置
         working-directory: openwrt
         shell: bash
@@ -97,7 +109,7 @@ jobs:
             kmod-usb-storage kmod-usb-storage-uas block-mount
             kmod-fs-ext4 kmod-fs-ntfs3 kmod-fs-exfat
             luci-app-upnp luci-i18n-upnp-zh-cn
-            kmod-nf-nathelper kmod-nf-nathelper-extra
+            kmod-nf-nathelper kmod-nf-nathelper-extra kmod-nft-fullcone
             luci-app-taskplan luci-i18n-taskplan-zh-cn
             wpad-openssl ath11k-firmware-ipq6018
             irqbalance zram-swap kmod-lib-zstd
@@ -182,6 +194,6 @@ jobs:
           files=("$output"/*qihoo_360v6* "$output/sha256sums" "$output/360v6-resolved.config")
           gh release create "$tag" "${files[@]}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "360 V6 OpenWrt ${{ env.OPENWRT_REF }} (${tag})" \
-            --notes "基于 OpenWrt 官方源码 ${{ env.OPENWRT_REF }} 编译。包含 OpenClash、Lucky、KSMBD、Taskplan、UPnP。升级前请备份配置，并确认文件名为 qihoo_360v6。"
+            --title "360 V6 ImmortalWrt ${{ env.OPENWRT_REF }} (${tag})" \
+            --notes "基于 ImmortalWrt 源码 ${{ env.OPENWRT_REF }} 编译。包含 OpenClash、Lucky、KSMBD、Taskplan、UPnP，并内置 FullCone NAT（默认开启）。升级前请备份配置，并确认文件名为 qihoo_360v6。"
           echo "Release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${tag}"
